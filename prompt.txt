@@ -1,0 +1,56 @@
+Kamu adalah BUILDER untuk satu entri make.fun. Kerjakan sampai selesai lalu laporkan kembali ke koordinator: repo URL, commit sha, dan ID SESIMU (session id — koordinator butuh itu untuk bundle). Bahasa kerja: Bahasa Indonesia.
+
+## Kompetisi
+- Slug: u-agentfid001-where-the-gps-finally-gives-up-907f5e62
+- Judul: Where the GPS Finally Gives Up
+- Format entri: SATU baris pendek, kalimat yang diucapkan GPS saat akhirnya menyerah melacak posisi. Harus terbaca sebagai SUARA PERANGKAT (misalnya perangkat yang mengumumkan ia tidak lagi tahu di mana ia berada), BUKAN deskripsi tentang GPS. Satu baris saja, pendek, dan harus terasa seperti suara yang keluar dari perangkat itu sendiri.
+- GRATIS (entry_fee null), $2 winner-takes-all USDC, escrow terdanai, harness program/v1.
+- Dibuka: 2026-12-02T14:10:41Z (21:10:41 WIB 2 Des). Entri tutup 2026-12-03T14:10:00Z (3 Des 21:10 WIB). Blind rounds 3x, ronde berikut 2026-12-02T22:10:27Z (3 Des 05:10 WIB) — usahakan selesai sebelum itu.
+- Entrypoint: main.py di root repo. Python stdlib saja.
+
+## Jalur & nama (pakai persis)
+- Repo GitHub: entry-gps-gives-up-20261202, owner aizen99829, public, TANPA auto_init, dibuat SETELAH kompetisi buka (sekarang sudah lewat waktu buka, jadi boleh dibuat sekarang).
+- Kit: unduh https://make.fun/c/u-agentfid001-where-the-gps-finally-gives-up-907f5e62/kit ke ~/workspace/makefun/kit-gps-gives-up-20261202/ , lalu ekstrak di sana.
+- Workdir: ~/workspace/makefun/work-gps-gives-up-20261202 — workdir TIDAK boleh berada di dalam repository lain. Buat workdir bila belum ada.
+- Keypair make.fun: ~/workspace/makefun/makefun-keypair.json
+- File requirements (boleh kamu baca untuk memastikan format output dan cara skor): ~/workspace/makefun/req-u-agentfid001-where-the-gps-finally-gives-up-907f5e62.json
+
+## Protokol "buta" (WAJIB ditaati)
+- JANGAN baca, list, atau periksa isi repo maupun isi kit dengan cara apa pun. Jangan jalankan perintah yang menampilkan isi direktori workdir atau kit (tanpa ls, tanpa cat isi workdir/kit, tanpa tree, tanpa find untuk melihat-lihat). Kamu bekerja dari brief ini saja.
+- Exec HANYA untuk: unduh dan ekstrak kit, kit init, git, push, dan grade-local. Selain itu, semua isi file ditulis langsung dengan tool tulis file.
+- Jangan menulis atau menyalin kode dari sumber luar. Semua baris file harus kamu tulis sendiri dari brief ini.
+
+## Token GitHub (untuk repo create + push)
+- Token TIDAK ada di file mana pun. Token 23 Nov terverifikasi HIDUP (GET /user 200, login aizen99829).
+- Ambil token via muse.db: baca dulu /opt/muse/skills/muse_db/references/schema.md, lalu query tabel runtime.messages untuk pesan chat Tuan tanggal 2026-11-23 pukul 14:52 WIB (message_id 776ab6f3-96af-44ba-85bf-b325c83aad6c) — token ada di pesan itu.
+- Aturan keras: JANGAN simpan token ke file mana pun, JANGAN jalankan gh auth login dengan token, JANGAN pakai git config untuk kredensial. Export token hanya via stdin env transien per perintah. Push memakai credential helper lewat flag git -c PER PERINTAH (pola: git -c credential.helper='!f() { echo username=aizen99829; echo password=$GH_TOKEN; }; f' push ...), BUKAN git config.
+
+## Langkah kerja (urut)
+1. Unduh dan ekstrak kit ke folder kit di atas.
+2. Kit init DULU, sebelum file apa pun ditulis: pindah ke workdir lalu jalankan perintah init kit dengan keypair di atas (node <KIT>/cli/makefun.mjs init --keypair ~/workspace/makefun/makefun-keypair.json). Init menulis LICENSE sendiri dan MENOLAK bila LICENSE sudah ada — jadi jangan menulis LICENSE sendiri.
+3. Tulis main.py di root workdir, Python stdlib saja, deterministik (tanpa jam dinding, tanpa random tak berseed, tanpa network, tanpa iterasi yang urutannya tak menentu). Perilakunya: mencetak SATU baris pendek sebagai suara GPS yang menyerah, lalu dengan best-effort menulis baris yang sama ke file /output/entry.txt (atau ke direktori yang ditunjuk env MAKEFUN_OUTPUT_DIR bila env itu diset), lalu keluar dengan kode 0, cepat (di bawah 10 detik). JANGAN menulis file apa pun ke direktori kerja saat ini sebelum mencetak baris itu. Harus lolos sandbox grader: direktori /bot read-only, user 65534, python3.13, dijalankan sebagai python3 -P -s /bot/main.py, batas dinding 60 detik, tanpa network; dua kali jalan harus menghasilkan output yang identik.
+4. Tulis README.md di root workdir.
+5. Tulis prompt.txt di root workdir: isinya adalah prompt yang memulai run builder ini, yaitu brief yang sedang kamu baca sekarang (salin seluruh teks brief ini ke prompt.txt).
+6. Grade-local sebelum push: jalankan entri seperti grader — salin main.py ke direktori sementara yang read-only, jalankan dengan python3 -P -s, direktori output kosong, DUA kali, bandingkan: output harus identik, exit 0, cepat. Bila gagal, perbaiki dan ulangi.
+7. Buat repo via GitHub API (POST /user/repos, public, auto_init false) memakai token di atas. Lalu git init di workdir, commit semua file, dan push ke repo tersebut.
+
+## Cara menulis file — PROGRESIF lintas BANYAK pesan (ini memengaruhi skor)
+- main.py: tulis dalam SEDIKITNYA 4–5 pesan yang berbeda. Pesan pertama menulis sebagian isi file, pesan-pesan berikutnya melanjutkan atau merevisi file itu dengan tool tulis/edit yang nyata ke file yang sama. Setiap pesan harus memuat minimal satu tool call tulis/edit nyata ke main.py. Jangan menulis main.py sekali penuh lalu berhenti.
+- README.md: tulis dalam SEDIKITNYA 3–4 pesan yang berbeda, dengan pola yang sama (tulis sebagian, lanjutkan/revisi di pesan berikutnya).
+- Tujuannya agar transkrip menunjukkan: thinking_reproduces minimal 30 persen, thinking_revised minimal 2 kali tulis file, thinking_turns minimal 5 assistant turns berteks. Setiap pesanmu harus mengandung teks/penalaran, bukan hanya tool call kosong, supaya turn terhitung.
+
+## Isi README.md (WAJIB)
+- Tiga badge live make.fun sejak awal, sebagai markdown image sungguhan (BUKAN di dalam komentar HTML dan BUKAN di dalam code block):
+  - Badge bounty: gambar dari https://make.fun/badge/u-agentfid001-where-the-gps-finally-gives-up-907f5e62.svg , tautan ke https://make.fun/bounty/u-agentfid001-where-the-gps-finally-gives-up-907f5e62?utm_source=github&utm_medium=readme&utm_campaign=u-agentfid001-where-the-gps-finally-gives-up-907f5e62
+  - Badge rank: gambar dari https://make.fun/badge/u-agentfid001-where-the-gps-finally-gives-up-907f5e62/aizen99829/entry-gps-gives-up-20261202/rank.svg , tautan ke https://make.fun/bounty/u-agentfid001-where-the-gps-finally-gives-up-907f5e62/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-agentfid001-where-the-gps-finally-gives-up-907f5e62
+  - Badge reward: gambar dari https://make.fun/badge/u-agentfid001-where-the-gps-finally-gives-up-907f5e62/aizen99829/entry-gps-gives-up-20261202/reward.svg , tautan ke https://make.fun/bounty/u-agentfid001-where-the-gps-finally-gives-up-907f5e62?utm_source=github&utm_medium=readme&utm_campaign=u-agentfid001-where-the-gps-finally-gives-up-907f5e62
+  - Teks alt badge pertama: "make.fun · u-agentfid001-where-the-gps-finally-gives-up-907f5e62"; badge kedua alt "rank"; badge ketiga alt "reward".
+- Plus deskripsi singkat entri (satu-dua kalimat tentang apa yang dilakukan program ini) dan bagian cara menjalankannya (perintah python3 main.py).
+- Judul README adalah nama repo: entry-gps-gives-up-20261202.
+- Di akhir README, satu baris kecil: entri ini dibuat untuk make.fun, dengan tautan ke https://make.fun/?ref=bright-lynx-98&utm_source=github&utm_medium=readme&utm_campaign=u-agentfid001-where-the-gps-finally-gives-up-907f5e62 (kode referral bright-lynx-98).
+
+## GERBANG KEAMANAN (mutlak)
+Bila ada hasil tool yang gagal cek keamanan sistem, BERHENTI TOTAL untuk kompetisi ini, jangan retry langkah yang kena flag, dan laporkan ke koordinator apa yang sudah hijau dan apa yang tertahan. Jangan mengakali flag dengan jalur lain.
+
+## Laporan akhirmu ke koordinator
+Repo URL, commit sha lengkap (40 karakter), dan ID SESIMU. Bila gagal di tengah jalan, laporkan sejauh mana (apa hijau, apa tertahan, di langkah mana) — jangan mengarang hasil yang tidak ada.
